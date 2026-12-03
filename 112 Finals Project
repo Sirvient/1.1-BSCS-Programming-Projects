@@ -1,0 +1,96 @@
+import java.util.Scanner;
+import java.util.Arrays;
+
+public class HotelReservationSimulationProgram {
+    public static Scanner input = new Scanner (System.in);
+
+    //
+    static final int days = 10;
+    static final int totalRooms = 30;
+
+    //
+    static final String [] roomType = {"Standard", "Deluxe", "Suite"};
+    static final int [] roomCount = {15, 10, 5};
+    static final int [] roomPrices = {2500, 4000, 8000};
+
+    //
+    static final char [] roomInitials = {'S','D', 'T'};
+    static final String [] roomStatus = {"Available", "Booked", "Occupied"};
+
+    static void main(String [] args) {
+        int choice = 0;
+
+        System.out.printf("%-15s","");
+        for (int day = 1; day <= 10; day++){
+            System.out.printf("%-15s", "Day " + day);
+        }
+
+        for (int roomNumber = 1; roomNumber <= 5; roomNumber++){
+            int roomNumber1 = 100 + roomNumber;
+            System.out.println("S"+ roomNumber1);
+        }
+
+        do {
+            //Main menu option
+            System.out.println("\n==================================");
+            System.out.println("Welcome to the Grand Hotel System");
+            System.out.println("==================================");
+            System.out.println("Please select an option");
+            System.out.println("1. Check Room Availability");
+            System.out.println("2. Make New Reservation");
+            System.out.println("3. Check-In Guest (Walk-in)");
+            System.out.println("4. Check-Out Guest / Generate Bill");
+            System.out.println("5. Cancel");
+
+            System.out.println("----------------------------------");
+            System.out.print("Enter your choice (1-5): ");
+            choice = Integer.parseInt(input.nextLine());
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Input Room Type to check: ");
+                    System.out.print("[1] Standard, [2] Deluxe, [3] Suite: ");
+                    int roomType = input.nextInt();
+
+                    System.out.println("\nRoom Availability Status:");
+                    roomAvailability(roomType);
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    break;
+                case 5:
+                    System.out.println("You're done");
+                    System.exit(0);
+                default:
+                    System.out.println("Invalid input");
+            }
+        } while (choice > 5 || choice < 1);
+    }
+
+    public static void roomAvailability (int roomType){
+        do {
+            switch (roomType) {
+                case 1:
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                default:
+                    System.out.println("Invalid input");
+            }
+        } while (roomType > 3 || roomType < 1);
+    }
+
+    public static void standardRoomAvailability(){
+    }
+
+    public static void deluxeRoomAvailability(){
+    }
+
+    public static void suiteRoomAvailability(){
+    }
+}

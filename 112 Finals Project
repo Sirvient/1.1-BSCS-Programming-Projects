@@ -1,7 +1,47 @@
+/*
+Hotel Reservation System Simulation
+
+Assumptions:
+The simulation will only cover a period of 10 days. You can set the dates.
+
+There are only 3 Room Types: Standard, Deluxe, and Suite.
+Standard: 15 Rooms @ ₱2,500/night,
+Deluxe: 10 Rooms @ ₱4,000/night
+Suite: 5 Rooms @ ₱8,000/night.
+
+Inventory: Total of 30 rooms. Each room has a unique Room Number (e.g., S101, D201, T301).
+
+Charges: A fixed tax rate of 10% applies to the final bill (subtotal + service fee).
+
+A fixed service fee of ₱250 per booking (flat rate, not per night).
+
+Status: Each room can be either 'Available', 'Booked' (reserved), or 'Occupied' (checked-in).
+
+Specific requirement for Array Implementation: Room Type and Catalog/inventory,
+Guest Reservations/Occupancy status
+-----------------------------------------------------------------------------------
+1. Initialize arrays for the 30 rooms (S101–S115, D101–D110, T101–T105),
+room rates, guest records, and a 10-day schedule set to "Available".
+2. Display the main menu and read the user's choice (1 to 4).
+3. If Check Room Availability is selected, read the room type and display
+the available room count along with the 10-day status table.
+4. If Make New Reservation is selected, read the guest name, room type,
+nights, and dates, find an open room, compute the reservation fee
+(rate × nights), process payment, and set the status to "Booked".
+5. If Check-In Guest (Walk-in) is selected, read the guest name, room type,
+and nights, find an open room, process the room-only payment, and set
+the status to "Occupied".
+6. If Check-Out Guest / Generate Bill is selected, read the room number,
+compute the final bill (subtotal + 250 service fee + 10% tax),
+process payment with change, and reset the room to "Available".
+7. Loop back to the main menu until the user exits the program.
+*/
+
+
 import java.util.Scanner;
 import java.util.Arrays;
 
-public class HotelReservationSimulationProgram {
+public class HotelReservationProgramSimulation {
     public static Scanner input = new Scanner (System.in);
 
     //
@@ -17,18 +57,14 @@ public class HotelReservationSimulationProgram {
     static final char [] roomInitials = {'S','D', 'T'};
     static final String [] roomStatus = {"Available", "Booked", "Occupied"};
 
-    static void main(String [] args) {
+    //
+    static String[] roomNumbers = new String[totalRooms];
+    static String[][] schedule = new String[totalRooms][days];
+    static String[][] guestNames = new String[totalRooms][days];
+
+    public static void main(String [] args) {
+        initializeHotel();
         int choice = 0;
-
-        System.out.printf("%-15s","");
-        for (int day = 1; day <= 10; day++){
-            System.out.printf("%-15s", "Day " + day);
-        }
-
-        for (int roomNumber = 1; roomNumber <= 5; roomNumber++){
-            int roomNumber1 = 100 + roomNumber;
-            System.out.println("S"+ roomNumber1);
-        }
 
         do {
             //Main menu option
@@ -50,7 +86,7 @@ public class HotelReservationSimulationProgram {
                 case 1:
                     System.out.println("Input Room Type to check: ");
                     System.out.print("[1] Standard, [2] Deluxe, [3] Suite: ");
-                    int roomType = input.nextInt();
+                    int roomType = Integer.parseInt(input.nextLine());
 
                     System.out.println("\nRoom Availability Status:");
                     roomAvailability(roomType);
@@ -65,32 +101,77 @@ public class HotelReservationSimulationProgram {
                     System.out.println("You're done");
                     System.exit(0);
                 default:
-                    System.out.println("Invalid input");
+                    System.out.println("Invalid Selection. Please try again.");
             }
-        } while (choice > 5 || choice < 1);
+        } while (choice != 5);
     }
 
-    public static void roomAvailability (int roomType){
-        do {
-            switch (roomType) {
-                case 1:
-                    break;
-                case 2:
-                    break;
-                case 3:
-                    break;
-                default:
-                    System.out.println("Invalid input");
+    // Fills roomNumbers (S101-S115, D101-D110, T101-T105) and sets all 10 days to "Available"
+    public static void initializeHotel() {
+        int index = 0;
+
+        for (int type = 0; type < roomType.length; type++) {
+            for (int num = 1; num <= roomCount[type]; num++) {
+                roomNumbers[index] = roomInitials[type] + String.valueOf(100 + num);
+                for (int d = 0; d < days; d++) {
+                    schedule[index][d] = roomStatus[0]; // "Available"
+                    guestNames[index][d] = "";
+                }
+                index++;
             }
-        } while (roomType > 3 || roomType < 1);
+        }
     }
+    public static void roomAvailability(int typeChoice) {
+        if (typeChoice < 1 || typeChoice > 3) {
+            System.out.println("Invalid input.");
+            return;
+        }
 
-    public static void standardRoomAvailability(){
-    }
+        int typeIndex = typeChoice - 1; // 0 = Standard, 1 = Deluxe, 2 = Suite
 
-    public static void deluxeRoomAvailability(){
-    }
+        // Find the starting and ending row index in the 30-room array
+        int startRow = 0;
+        for (int i = 0; i < typeIndex; i++) {
+            startRow += roomCount[i];
+        }
+        int endRow = startRow + roomCount[typeIndex];
 
-    public static void suiteRoomAvailability(){
+        // Count rooms that are not currently Occupied
+        int availableCount = 0;
+        for (int r = startRow; r < endRow; r++) {
+            boolean isOccupied = false;
+            for (int d = 0; d < days; d++) {
+                if (schedule[r][d].equals(roomStatus[2])) { // "Occupied"
+                    isOccupied = true;
+                    break;
+                }
+            }
+            if (!isOccupied) {
+                availableCount++;
+            }
+        }
+
+        // Display summary header
+        System.out.println("Room Type: " + roomType[typeIndex]);
+        System.out.println("Total Rooms: " + roomCount[typeIndex]);
+        System.out.println("Available Rooms: " + availableCount);
+        System.out.printf("Price per Night: %,d\n\n", roomPrices[typeIndex]);
+
+        // Display 10-day schedule table
+        System.out.printf("%-8s", "");
+        for (int d = 1; d <= days; d++) {
+            System.out.printf("| %-10s", "Day " + d);
+        }
+        System.out.println();
+
+        for (int r = startRow; r < endRow; r++) {
+            System.out.printf("%-8s", roomNumbers[r]);
+            for (int d = 0; d < days; d++) {
+                // Show blank if "Available", otherwise show "Booked" or "Occupied"
+                String cell = schedule[r][d].equals(roomStatus[0]) ? "" : schedule[r][d];
+                System.out.printf("| %-10s", cell);
+            }
+            System.out.println();
+        }
     }
 }
